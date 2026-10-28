@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev.log
+*.log
+.playwright-cli/
+exports/
+scripts/
+daw-*.png
+demo-*.png
+test-tone.wav
+bad.txt
