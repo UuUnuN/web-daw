@@ -9,6 +9,7 @@ import { useComputerKeyboard } from '../hooks/useVirtualKeyboard';
 import { makeMidiClip } from '../state/factory';
 import { writeMidi } from '../midi/midiFile';
 import { downloadBlob } from '../utils/wav';
+import { NoteTools } from './NoteTools';
 import {
   CopyIcon,
   DownloadIcon,
@@ -72,8 +73,8 @@ export function PianoRoll() {
   const track = clipInfo?.track ?? null;
   const isDrum = track?.type === 'drum';
   const rowH = isDrum ? 24 : 14;
-  const topPitch = isDrum ? 55 : 96;
-  const pitchCount = isDrum ? 24 : 61;
+  const topPitch = isDrum ? 55 : 127;
+  const pitchCount = isDrum ? 24 : 128;
   const gridHeight = pitchCount * rowH;
 
   const barLen = barLengthBeats(project.timeSigNum, project.timeSigDen);
@@ -276,7 +277,7 @@ export function PianoRoll() {
         ctx.textAlign = 'left';
       }
     }
-  }, [gridHeight, rowH, topPitch, pitchCount, isDrum, pressed]);
+  }, [clip?.id, gridHeight, rowH, topPitch, pitchCount, isDrum, pressed]);
 
   /* ------------------------------ draw ruler ----------------------------- */
   useEffect(() => {
@@ -671,6 +672,7 @@ export function PianoRoll() {
   return (
     <div className="piano-roll">
       <div className="pr-toolbar">
+        <NoteTools key={clip.id} clip={clip} selected={selected} drum={isDrum} />
         <span className="pr-clip-name" title={clip.name}>
           {track.name} / {clip.name}
         </span>
@@ -681,7 +683,7 @@ export function PianoRoll() {
             const id = e.target.value;
             for (const t of project.tracks) {
               if (t.clips.some((c) => c.id === id)) {
-                setUI({ editingClipId: id, selectedClipIds: [id], selectedTrackId: t.id });
+                setUI({ editingClipId: id, selectedClipIds: [id], selectedTrackId: t.id, selectedNoteIds: [] });
                 break;
               }
             }

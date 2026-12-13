@@ -305,6 +305,7 @@ export const useDAW = create<DAWState>()((set, get) => ({
     const prev = s.past[s.past.length - 1];
     set({
       project: prev,
+      ui: { ...s.ui, selectedNoteIds: [] },
       past: s.past.slice(0, -1),
       future: [s.project, ...s.future].slice(0, 80),
       gestureBase: null,
@@ -322,6 +323,7 @@ export const useDAW = create<DAWState>()((set, get) => ({
     set({
       project: next,
       past: [...s.past, s.project].slice(-80),
+      ui: { ...s.ui, selectedNoteIds: [] },
       future: s.future.slice(1),
       gestureBase: null,
       dirty: true
