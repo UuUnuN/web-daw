@@ -1,0 +1,10 @@
+MP3 encoding uses LAME (https://lame.sourceforge.net/) via @breezystack/lamejs 1.2.7.
+JavaScript port by Alex Zhukov and contributors. Licensed under LGPL-3.0.
+Source: https://github.com/shijinyu/lamejs
+Package: https://registry.npmjs.org/@breezystack/lamejs/-/lamejs-1.2.7.tgz
+License: https://www.gnu.org/licenses/lgpl-3.0.html
+
+To rebuild with a replacement encoder, install the compatible package in the
+Web DAW source tree and run npm run build. The encoder is bundled separately
+in the mp3.worker JavaScript asset.
+Web DAW source: https://github.com/UuUnuN/web-daw

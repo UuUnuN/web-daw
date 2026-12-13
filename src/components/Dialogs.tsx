@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDAW } from '../state/store';
 import { Modal } from './ui';
+import { MP3_RATES, type Mp3Bitrate } from '../audio/mp3';
 import { projectEndBeat } from '../state/factory';
 import { midiManager } from '../midi/devices';
 import { barLengthBeats, noteName } from '../utils/music';
@@ -16,6 +17,10 @@ export function ExportDialog() {
   const setUI = useDAW((s) => s.setUI);
   const [range, setRange] = useState<'project' | 'loop' | 'custom'>('project');
   const [sampleRate, setSampleRate] = useState(44100);
+  const [format, setFormat] = useState<'wav' | 'mp3'>('wav');
+  const [bitrate, setBitrate] = useState<Mp3Bitrate>(192);
+  const mp3 = format === 'mp3';
+  const rate = mp3 && sampleRate > 48000 ? sampleRate / 2 : sampleRate;
   const [bitDepth, setBitDepth] = useState<16 | 24>(16);
   const projectBeats = projectEndBeat(project);
   const barLen = barLengthBeats(project.timeSigNum, project.timeSigDen);
@@ -30,7 +35,8 @@ export function ExportDialog() {
       : range === 'custom'
         ? ((endBeat - startBeat) * 60) / project.bpm
         : (projectBeats * 60) / project.bpm;
-  const sizeMb = (secs * sampleRate * 2 * (bitDepth / 8)) / (1024 * 1024);
+  const duration = secs + 1.5;
+  const sizeMb = duration * (mp3 ? bitrate * 1000 / 8 : rate * 2 * bitDepth / 8) / (1024 * 1024);
 
   const close = () => {
     if (state.active) return;
@@ -55,17 +61,31 @@ export function ExportDialog() {
                 range,
                 startBeat,
                 endBeat,
-                sampleRate,
+                format,
+                bitrate,
+                sampleRate: rate,
                 bitDepth
               })
             }
           >
             <DownloadIcon size={13} />
-            开始导出 WAV
+            开始导出 {format.toUpperCase()}
           </button>
         </>
       }
     >
+      <fieldset disabled={state.active} style={{display:'contents',border:0,padding:0,margin:0}}>
+      <div className="field">
+        <label>文件格式</label>
+        <div className="radio-group">
+          {(['wav', 'mp3'] as const).map(f => (
+            <button key={f} className={`radio-pill ${format === f ? 'active' : ''}`}
+              aria-pressed={format === f} onClick={() => setFormat(f)}>
+              {f.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="field">
         <label>导出范围</label>
         <div className="radio-group">
@@ -100,16 +120,20 @@ export function ExportDialog() {
               type="number"
               min={1}
               value={startBar}
-              onChange={(e) => setStartBar(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => {
+                const start = Math.max(1, Number(e.target.value) || 1);
+                setStartBar(start);
+                setEndBar(Math.max(start, endBar));
+              }}
             />
           </div>
           <div className="field">
             <label>结束小节</label>
             <input
               type="number"
-              min={startBar + 1}
+              min={startBar}
               value={endBar}
-              onChange={(e) => setEndBar(Math.max(startBar + 1, Number(e.target.value) || 1))}
+              onChange={(e) => setEndBar(Math.max(startBar, Number(e.target.value) || 1))}
             />
           </div>
         </div>
@@ -118,24 +142,32 @@ export function ExportDialog() {
       <div className="row grow">
         <div className="field">
           <label>采样率</label>
-          <select value={sampleRate} onChange={(e) => setSampleRate(Number(e.target.value))}>
+          <select aria-label="采样率" value={rate} onChange={(e) => setSampleRate(Number(e.target.value))}>
             <option value={44100}>44,100 Hz</option>
             <option value={48000}>48,000 Hz</option>
-            <option value={88200}>88,200 Hz</option>
-            <option value={96000}>96,000 Hz</option>
+            {!mp3 && <option value={88200}>88,200 Hz</option>}
+            {!mp3 && <option value={96000}>96,000 Hz</option>}
           </select>
         </div>
         <div className="field">
+          {mp3 ? <>
+            <label>码率</label>
+            <select aria-label="码率" value={bitrate} onChange={e => setBitrate(Number(e.target.value) as Mp3Bitrate)}>
+              {MP3_RATES.map(b => <option key={b} value={b}>{b} kbps</option>)}
+            </select>
+          </> : <>
           <label>位深</label>
           <select value={bitDepth} onChange={(e) => setBitDepth(Number(e.target.value) === 24 ? 24 : 16)}>
             <option value={16}>16 bit (PCM)</option>
             <option value={24}>24 bit (PCM)</option>
           </select>
+          </>}
         </div>
       </div>
+      </fieldset>
 
       <div className="note-box">
-        预计时长 <b className="mono">{secs.toFixed(2)}s</b> · 立体声 WAV 约{' '}
+        预计时长 <b className="mono">{duration.toFixed(2)}s</b> · 立体声 {format.toUpperCase()} 约{' '}
         <b className="mono">{sizeMb.toFixed(2)} MB</b>
         <br />
         导出使用与实时播放相同的乐器、效果器链、音量与声像设置进行离线渲染（包含 1.5s 效果尾音）。

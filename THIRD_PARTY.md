@@ -8,6 +8,7 @@
 | react-dom | ^18.3.1 | MIT | DOM 渲染 |
 | zustand | ^4.5.5 | MIT | 工程状态管理 |
 | immer | ^10.1.1 | MIT | 不可变状态更新与撤销快照 |
+| [@breezystack/lamejs](https://github.com/shijinyu/lamejs) | 1.2.7 | LGPL-3.0 | 独立 Web Worker 中的本地 MP3 编码 |
 
 ## 开发与构建依赖
 

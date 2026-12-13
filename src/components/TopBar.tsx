@@ -335,7 +335,7 @@ export function TopBar() {
         <button className="icon-btn" title="导入 MIDI 文件" onClick={() => midiInput.current?.click()}>
           <MidiIcon />
         </button>
-        <button className="icon-btn" title="导出音频（WAV）" onClick={() => setUI({ exportDialogOpen: true })}>
+        <button className="icon-btn" title="导出音频（WAV / MP3）" onClick={() => setUI({ exportDialogOpen: true })}>
           <DownloadIcon />
         </button>
         <button

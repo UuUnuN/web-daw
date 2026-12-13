@@ -43,6 +43,7 @@ import {
 } from '../persistence/db';
 import { parseProjectFile, projectToFile, sanitizeProject } from '../persistence/projectIO';
 import { renderProject } from '../audio/exporter';
+import { encodeMp3, type Mp3Bitrate } from '../audio/mp3';
 import { arrayBufferToBase64, downloadBlob, encodeWav } from '../utils/wav';
 import { parseMidi } from '../midi/midiFile';
 import { beginMidiTake, cancelMidiTake, endMidiTake, isMidiTaking } from '../midi/live';
@@ -107,6 +108,8 @@ export interface ExportRequest {
   endBeat?: number;
   sampleRate: number;
   bitDepth: 16 | 24;
+  format: 'wav' | 'mp3';
+  bitrate: Mp3Bitrate;
 }
 
 interface UpdateOptions {
@@ -1065,6 +1068,8 @@ export const useDAW = create<DAWState>()((set, get) => ({
 
   exportAudio: async (req) => {
     const state = get();
+    if (state.exportState.active) return;
+    const mp3 = req.format === 'mp3';
     const project = state.project;
     let startBeat = 0;
     let endBeat = projectEndBeat(project);
@@ -1090,14 +1095,15 @@ export const useDAW = create<DAWState>()((set, get) => ({
         endBeat,
         sampleRate: req.sampleRate,
         tailSeconds: 1.5,
-        onProgress: (progress, message) => get().setExportState({ progress, message })
+        onProgress: (progress, message) => get().setExportState({ progress: progress * (mp3 ? 0.55 : 0.95), message })
       });
-      const channels = Array.from({ length: result.buffer.numberOfChannels }, (_, i) =>
-        result.buffer.getChannelData(i)
-      );
-      const wav = encodeWav(channels, req.sampleRate, req.bitDepth);
-      const fileName = `${sanitizeFileName(project.name)}_${req.sampleRate / 1000}k_${req.bitDepth}bit.wav`;
-      downloadBlob(wav, fileName);
+      get().setExportState({ message: mp3 ? '正在编码 MP3…' : '正在编码 WAV…' });
+      const audio = mp3
+        ? await encodeMp3(result.buffer, req.bitrate, p => get().setExportState({ progress: 0.55 + p * 0.45 }))
+        : encodeWav([result.buffer.getChannelData(0), result.buffer.getChannelData(1)], req.sampleRate, req.bitDepth);
+      const suffix = mp3 ? req.bitrate + 'kbps.mp3' : req.bitDepth + 'bit.wav';
+      const fileName = `${sanitizeFileName(project.name)}_${req.sampleRate / 1000}k_${suffix}`;
+      downloadBlob(audio, fileName);
       get().setExportState({ active: false, progress: 1, message: '导出完成', error: null });
       if (result.peak < 0.0005) {
         get().toast('导出文件几乎为静音，请检查轨道是否被静音或片段是否在导出范围内', 'error');
