@@ -1,3 +1,4 @@
+import { useTheme } from '../state/theme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDAW } from '../state/store';
 import { engine } from '../audio/engine';
@@ -32,6 +33,7 @@ interface NoteSnapshot {
 }
 
 export function PianoRoll() {
+  const palette = useTheme(s => s.canvas);
   const project = useDAW((s) => s.project);
   const ui = useDAW((s) => s.ui);
   const setUI = useDAW((s) => s.setUI);
@@ -148,14 +150,14 @@ export function PianoRoll() {
       const pitch = topPitch - i;
       const y = i * rowH;
       const black = isBlackKey(pitch);
-      let color = black ? '#0c1118' : '#0f151d';
+      let color = black ? palette.black : palette.row;
       if (showScale) {
-        if (scaleSet.has(((pitch % 12) + 12) % 12)) color = black ? '#101a23' : '#141f29';
-        if (((pitch - ui.scaleRoot) % 12 + 12) % 12 === 0) color = black ? '#152633' : '#17293a';
+        if (scaleSet.has(((pitch % 12) + 12) % 12)) color = black ? palette.scaleBlack : palette.scale;
+        if (((pitch - ui.scaleRoot) % 12 + 12) % 12 === 0) color = black ? palette.rootBlack : palette.root;
       }
       ctx.fillStyle = color;
       ctx.fillRect(0, y, rawW, rowH);
-      ctx.fillStyle = pitch % 12 === 0 ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.035)';
+      ctx.fillStyle = pitch % 12 === 0 ? palette.grid(0.10) : palette.grid(0.035);
       ctx.fillRect(0, y + rowH - 1, rawW, 1);
     }
 
@@ -175,10 +177,10 @@ export function PianoRoll() {
     for (let b = firstBeat; b <= lastBeat; b++) {
       const x = Math.round((b - absOffset) * ppx) + 0.5;
       const isBar = ((b % barLenLocal) + barLenLocal) % barLenLocal < 1e-6;
-      ctx.fillStyle = isBar ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)';
+      ctx.fillStyle = isBar ? palette.grid(0.18) : palette.grid(0.06);
       ctx.fillRect(x, 0, 1, gridHeight);
       if (isBar) {
-        ctx.fillStyle = 'rgba(255,255,255,0.02)';
+        ctx.fillStyle = palette.grid(0.02);
         ctx.fillRect(x, 0, ppx * barLenLocal, gridHeight);
       }
     }
@@ -187,7 +189,7 @@ export function PianoRoll() {
       for (let b = Math.ceil(absOffset / step) * step; b <= absOffset + contentBeats; b += step) {
         if (Math.abs(b - Math.round(b)) < 1e-6) continue;
         const x = Math.round((b - absOffset) * ppx) + 0.5;
-        ctx.fillStyle = 'rgba(255,255,255,0.028)';
+        ctx.fillStyle = palette.grid(0.028);
         ctx.fillRect(x, 0, 1, gridHeight);
       }
     }
@@ -201,7 +203,7 @@ export function PianoRoll() {
       const sel = selected.has(n.id);
       const alpha = 0.5 + (n.velocity / 127) * 0.5;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = sel ? '#ffffff' : track?.color ?? '#4da3ff';
+      ctx.fillStyle = sel ? palette.selected : track?.color ?? '#4da3ff';
       const h = rowH - 2;
       ctx.fillRect(x + 0.5, y + 1, w, h);
       ctx.globalAlpha = 1;
@@ -217,6 +219,7 @@ export function PianoRoll() {
 
     // playhead handled by DOM overlay
   }, [
+    palette,
     clip,
     ppx,
     contentWidth,
@@ -292,7 +295,7 @@ export function PianoRoll() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, contentWidth, 24);
-    ctx.fillStyle = '#0e131a';
+    ctx.fillStyle = palette.ruler;
     ctx.fillRect(0, 0, contentWidth, 24);
     ctx.font = '9px ui-monospace, monospace';
     const barLenLocal = barLengthBeats(project.timeSigNum, project.timeSigDen);
@@ -300,20 +303,20 @@ export function PianoRoll() {
     for (let b = first; b <= absOffset + contentBeats; b += barLenLocal) {
       const x = (b - absOffset) * ppx;
       if (x < -50) continue;
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillStyle = palette.grid(0.22);
       ctx.fillRect(Math.round(x) + 0.5, 14, 1, 10);
-      ctx.fillStyle = '#8b97a7';
+      ctx.fillStyle = palette.label;
       ctx.fillText(String(Math.round(b / barLenLocal + 1e-6) + 1), x + 4, 11);
     }
     for (let b = Math.ceil(absOffset); b <= absOffset + contentBeats; b++) {
       if (Math.abs(b % barLenLocal) < 1e-6) continue;
       const x = (b - absOffset) * ppx;
-      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      ctx.fillStyle = palette.grid(0.1);
       ctx.fillRect(Math.round(x) + 0.5, 18, 1, 6);
     }
-    ctx.fillStyle = '#27303d';
+    ctx.fillStyle = palette.line;
     ctx.fillRect(0, 23, contentWidth, 1);
-  }, [contentWidth, ppx, absOffset, contentBeats, project.timeSigNum, project.timeSigDen]);
+  }, [palette, contentWidth, ppx, absOffset, contentBeats, project.timeSigNum, project.timeSigDen]);
 
   /* --------------------------- draw velocity lane ------------------------ */
   useEffect(() => {
@@ -328,9 +331,9 @@ export function PianoRoll() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, contentWidth, 84);
-    ctx.fillStyle = '#080c11';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, contentWidth, 84);
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fillStyle = palette.grid(0.05);
     ctx.font = '8px ui-monospace, monospace';
     for (const v of [32, 64, 96, 127]) {
       const y = 84 - (v / 127) * 78 - 2;
@@ -341,10 +344,10 @@ export function PianoRoll() {
       if (x < -6 || x > contentWidth + 6) continue;
       const h = (n.velocity / 127) * 74;
       const sel = selected.has(n.id);
-      ctx.fillStyle = sel ? '#ffffff' : 'rgba(77,163,255,0.55)';
+      ctx.fillStyle = sel ? palette.selected : 'rgba(77,163,255,0.55)';
       ctx.fillRect(x, 84 - h - 2, 4, h);
     }
-  }, [clip, ppx, contentWidth, selected]);
+  }, [palette, clip, ppx, contentWidth, selected]);
 
   /* ------------------------------- playhead ------------------------------ */
   useEffect(() => {

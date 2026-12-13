@@ -1,3 +1,4 @@
+import { useTheme } from '../state/theme';
 import {
   memo,
   useCallback,
@@ -466,6 +467,7 @@ function PlayheadLine({ px, scrollRef }: { px: number; scrollRef: React.RefObjec
 /* ---------------------------------- ruler ---------------------------------- */
 
 function RulerCanvas({ px, totalBeats, barLen }: { px: number; totalBeats: number; barLen: number }) {
+  const palette = useTheme(s => s.canvas);
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -480,9 +482,9 @@ function RulerCanvas({ px, totalBeats, barLen }: { px: number; totalBeats: numbe
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0e131a';
+    ctx.fillStyle = palette.ruler;
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    ctx.fillStyle = palette.grid(0.035);
     ctx.fillRect(0, 9, w, 1);
     const barPx = px * barLen;
     const showBeats = px > 16;
@@ -492,29 +494,29 @@ function RulerCanvas({ px, totalBeats, barLen }: { px: number; totalBeats: numbe
       const x = b * px;
       const isBar = Math.abs(b % barLen) < 1e-6;
       if (isBar) {
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillStyle = palette.grid(0.28);
         ctx.fillRect(Math.round(x), 9, 1, h - 9);
         if (barPx > 26) {
-          ctx.fillStyle = '#8b97a7';
+          ctx.fillStyle = palette.label;
           ctx.fillText(String(Math.floor(b / barLen + 1e-6) + 1), x + 4, 22);
         }
       } else if (showBeats) {
-        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillStyle = palette.grid(0.14);
         ctx.fillRect(Math.round(x), 30, 1, h - 30);
       }
       if (showSub) {
         for (let s = 1; s < 4; s++) {
           const sx = x + (px * s) / 4;
           if (sx > w) break;
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fillStyle = palette.grid(0.06);
           ctx.fillRect(Math.round(sx), 35, 1, h - 35);
         }
       }
     }
     // bottom border
-    ctx.fillStyle = '#27303d';
+    ctx.fillStyle = palette.line;
     ctx.fillRect(0, h - 1, w, 1);
-  }, [px, totalBeats, barLen]);
+  }, [palette, px, totalBeats, barLen]);
   return <canvas ref={ref} style={{ pointerEvents: 'none' }} />;
 }
 
@@ -542,6 +544,7 @@ interface DragState {
 }
 
 export function Arrangement() {
+  const palette = useTheme(s => s.canvas);
   const project = useDAW((s) => s.project);
   const ui = useDAW((s) => s.ui);
   const setUI = useDAW((s) => s.setUI);
@@ -570,16 +573,16 @@ export function Arrangement() {
     const sub = ui.snap > 0 ? ui.snap : 0.25;
     const subPx = px * sub;
     const layers = [
-      'linear-gradient(90deg, rgba(255,255,255,0.10) 1px, transparent 1px)',
-      'linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)'
+      'linear-gradient(90deg, ' + palette.grid(0.10) + ' 1px, transparent 1px)',
+      'linear-gradient(90deg, ' + palette.grid(0.045) + ' 1px, transparent 1px)'
     ];
     const sizes = [`${barPx}px 100%`, `${px}px 100%`];
     if (subPx >= 6 && sub < 1) {
-      layers.push('linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)');
+      layers.push('linear-gradient(90deg, ' + palette.grid(0.025) + ' 1px, transparent 1px)');
       sizes.push(`${subPx}px 100%`);
     }
     return { backgroundImage: layers.join(','), backgroundSize: sizes.join(',') };
-  }, [px, barLen, ui.snap]);
+  }, [palette, px, barLen, ui.snap]);
 
   const seekFromClientX = useCallback(
     (clientX: number) => {

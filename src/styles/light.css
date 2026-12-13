@@ -1,0 +1,56 @@
+/* Keep component state selectors more specific than these surface defaults. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-0: #fff;
+  --bg-1: #fff;
+  --bg-2: #f5f7fb;
+  --bg-3: #edf2f8;
+  --bg-4: #e2eaf5;
+  --line: #cfd9e6;
+  --line-soft: #e2e8f1;
+  --text: #18283e;
+  --text-dim: #42546d;
+  --text-mute: #586b84;
+  --accent: #155fcc;
+  --accent-soft: #e5f0ff;
+  --accent-2: #007964;
+  --rec: #d32649;
+  --warn: #a05500;
+  --ok: #11764b;
+}
+:where([data-theme='light']) ::-webkit-scrollbar-thumb { background: #bdcada; }
+:where([data-theme='light']) ::-webkit-scrollbar-thumb:hover { background: #96abc4; }
+:where([data-theme='light']) input[type='range']::-webkit-slider-thumb { border-color: white; box-shadow: 0 0 0 1px #9fbbdc; }
+:where([data-theme='light']) .app, :where([data-theme='light']) .topbar, :where([data-theme='light']) .track-head, :where([data-theme='light']) .track-lane, :where([data-theme='light']) .pr-scroll, :where([data-theme='light']) .pr-velocity-wrap,
+:where([data-theme='light']) .channel, :where([data-theme='light']) .drum-grid-wrap, :where([data-theme='light']) .ae-wave-wrap, :where([data-theme='light']) .demo-search, :where([data-theme='light']) .demo-card { background: white; }
+:where([data-theme='light']) .track-lane.audio { background: #fafcff; }
+:where([data-theme='light']) .track-row.selected .track-head, :where([data-theme='light']) .channel.master { background: #edf5ff; }
+:where([data-theme='light']) .track-row.drop-target .track-lane { background: var(--accent-soft); }
+:where([data-theme='light']) .mixer, :where([data-theme='light']) .pos-display, :where([data-theme='light']) .loop-strip, :where([data-theme='light']) .ruler-corner, :where([data-theme='light']) .dialog-foot,
+:where([data-theme='light']) .note-box, :where([data-theme='light']) .demo-filter, :where([data-theme='light']) .demo-tags span, :where([data-theme='light']) .badge-type, :where([data-theme='light']) .welcome-action,
+:where([data-theme='light']) .drum-pad { background: var(--bg-2); }
+:where([data-theme='light']) .loop-region-bar.off { background: #d2ddeb; }
+:where([data-theme='light']) .loop-handle { background: var(--accent); }
+:where([data-theme='light']) .pos-bars, :where([data-theme='light']) .demo-filter.active { color: var(--accent); }
+:where([data-theme='light']) .demo-filter.active { background: var(--accent-soft); }
+:where([data-theme='light']) .demo-open-btn { color: var(--warn); }
+:where([data-theme='light']) .res-icon.fx { color: #7742bf; }
+:where([data-theme='light']) .res-icon.drum, :where([data-theme='light']) .transport-btn.rec:not(.armed), :where([data-theme='light']) .ctx-item.danger, :where([data-theme='light']) .rec-indicator { color: var(--rec); }
+:where([data-theme='light']) .btn.primary, :where([data-theme='light']) .transport-btn.play { color: white; background: #1766d9; border-color: #155fcc; }
+:where([data-theme='light']) .clip { box-shadow: 0 1px 3px #20375422; border-color: #17334c38; }
+:where([data-theme='light']) .clip.selected { border-color: white; box-shadow: 0 0 0 2px #143f87; }
+:where([data-theme='light']) .dialog, :where([data-theme='light']) .welcome-card, :where([data-theme='light']) .empty-card, :where([data-theme='light']) .toast, :where([data-theme='light']) .context-menu, :where([data-theme='light']) .metro-pop {
+  color: var(--text); background: white; box-shadow: 0 12px 42px #20375424;
+}
+:where([data-theme='light']) .dialog-backdrop, :where([data-theme='light']) .welcome-overlay, :where([data-theme='light']) .nt-dialog::backdrop { background: #14294755; }
+:where([data-theme='light']) .demo-card:hover { box-shadow: 0 5px 18px #24456818; }
+:where([data-theme='light']) .drum-step:not(.on) { background: #edf2f8; }
+:where([data-theme='light']) .drum-step:nth-child(4n + 2) { border-left-color: #9eb1cb; }
+:where([data-theme='light']) .drum-step:hover { border-color: var(--accent); }
+:where([data-theme='light']) .drum-step.playing { outline-color: #183567; }
+:where([data-theme='light']) .fader-track, :where([data-theme='light']) .meter-v, :where([data-theme='light']) .meter-h { background: #e1e9f3; border-color: #bacade; }
+:where([data-theme='light']) .meter-peak { background: #273e5d; }
+:where([data-theme='light']) .pan-knob, :where([data-theme='light']) .fader-cap { background: linear-gradient(white, #d4dfec); border-color: #9daec3; box-shadow: 0 2px 4px #20375422; }
+:where([data-theme='light']) .ch-b.on-solo, :where([data-theme='light']) .ch-b.on-mute, :where([data-theme='light']) .tbtn.on-solo, :where([data-theme='light']) .tbtn.on-mute, :where([data-theme='light']) .power-dot.on { color: white; }
+:where([data-theme='light']) .keyboard { box-shadow: 0 5px 16px #20375422; }
+:where([data-theme='light']) .drum-pad:active { background: var(--accent-soft); }

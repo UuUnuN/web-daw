@@ -1,3 +1,4 @@
+import { useTheme } from '../state/theme';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDAW } from '../state/store';
 import { engine } from '../audio/engine';
@@ -9,6 +10,7 @@ import { ScissorsIcon, CopyIcon, PauseIcon, PlayIcon, StopIcon, UploadIcon, Zoom
 import { Knob, ParamSlider } from './ui';
 
 export function AudioEditor() {
+  const palette = useTheme(s => s.canvas);
   const project = useDAW((s) => s.project);
   const ui = useDAW((s) => s.ui);
   const setUI = useDAW((s) => s.setUI);
@@ -132,19 +134,19 @@ export function AudioEditor() {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, h);
-    ctx.fillStyle = '#080c11';
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, h);
     // time grid
     if (assetDur > 0) {
       const step = assetDur > 60 ? 10 : assetDur > 20 ? 5 : assetDur > 8 ? 1 : 0.5;
-      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillStyle = palette.grid(0.05);
       ctx.font = '8px ui-monospace, monospace';
       for (let t = 0; t <= assetDur; t += step) {
         const x = (t / assetDur) * width;
         ctx.fillRect(Math.round(x), 0, 1, h);
-        ctx.fillStyle = 'rgba(140,155,175,0.45)';
+        ctx.fillStyle = palette.label;
         ctx.fillText(formatTime(t).slice(0, 5), x + 3, 10);
-        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        ctx.fillStyle = palette.grid(0.05);
       }
     }
     const peaks = clip ? getPeaks(clip.assetId) : undefined;
@@ -176,7 +178,7 @@ export function AudioEditor() {
     drawRange(regionStart, regionEnd, track?.color ?? '#4da3ff');
 
     // dim outside region
-    ctx.fillStyle = 'rgba(5,8,12,0.55)';
+    ctx.fillStyle = palette.shade;
     ctx.fillRect(0, 0, (regionStart / assetDur) * width, h);
     ctx.fillRect((regionEnd / assetDur) * width, 0, width - (regionEnd / assetDur) * width, h);
 
@@ -205,17 +207,17 @@ export function AudioEditor() {
     }
 
     // region borders + handles
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillStyle = palette.grid(0.75);
     ctx.fillRect(Math.round(x1), 0, 1, h);
     ctx.fillRect(Math.round(x2), 0, 1, h);
     ctx.fillStyle = 'rgba(77,163,255,0.9)';
     ctx.fillRect(Math.round(x1) - 2, h / 2 - 12, 5, 24);
     ctx.fillRect(Math.round(x2) - 2, h / 2 - 12, 5, 24);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillStyle = palette.grid(0.5);
     ctx.font = '9px ui-monospace, monospace';
     ctx.fillText(`IN ${clip!.offset.toFixed(2)}s`, Math.max(4, x1 + 6), h - 8);
     ctx.fillText('OUT', Math.max(4, x2 - 28), h - 8);
-  }, [clip, clipDurSec, width, assetDur, track?.color]);
+  }, [palette, clip, clipDurSec, width, assetDur, track?.color]);
 
   const playPreview = async () => {
     if (!clip || !buffer) {
